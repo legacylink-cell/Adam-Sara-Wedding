@@ -49,9 +49,10 @@ export async function adminDeleteGuest(id) {
 }
 
 // ---- Photos ----
-export async function uploadPhoto(uploaderName, file) {
+export async function uploadPhoto(uploaderName, file, caption = "") {
   const fd = new FormData();
   fd.append("uploader_name", uploaderName);
+  fd.append("caption", caption);
   fd.append("file", file);
   const { data } = await axios.post(`${API}/photos`, fd, {
     headers: { "Content-Type": "multipart/form-data" },

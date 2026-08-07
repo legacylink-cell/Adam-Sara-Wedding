@@ -203,6 +203,20 @@ backend:
         -working: true
         -agent: "testing"
         -comment: "✅ ALL TESTS PASSED. POST /api/photos: Uploaded test PNG with uploader_name='Test Guest', returned 200 with id and approved=false. GET /api/photos (public): Before approval correctly returned empty list (unapproved photo hidden). GET /api/admin/photos: Without token correctly rejected with 403. With token returned 200 with unapproved photo in list. PUT /api/admin/photos/{id}/approve: With token returned 200. GET /api/photos (public): After approval correctly included photo with url. GET /api/photos/file/{filename}: Returned 200 with image/png content-type and 287 bytes. DELETE /api/admin/photos/{id}: With token returned 200 and verified deletion. Complete approval flow working correctly."
+  - task: "Photo caption field"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "testing"
+        -comment: "Regression test requested for photo caption feature. POST /api/photos accepts optional 'caption' form field (280 char limit). Caption stored in DB and returned in both admin and public photo listings."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ ALL REGRESSION TESTS PASSED. (1) POST /api/photos with caption='Such a beautiful day by the lake!' returned 200, approved=false. (2) GET /api/admin/photos correctly showed caption field with exact text. (3) PUT /api/admin/photos/{id}/approve returned 200. (4) GET /api/photos (public) correctly showed approved photo with caption and url. (5) POST /api/photos WITHOUT caption (field omitted) returned 200. (6) Both admin and public listings correctly showed empty string for photo without caption. (7) DELETE cleanup successful for both test photos. Caption feature working correctly in all scenarios."
 
 frontend:
   - task: "Full wedding invitation UI + RSVP/Guestbook/Admin integration"
@@ -220,7 +234,7 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 1
+  test_sequence: 2
   run_ui: false
 
 test_plan:
@@ -239,3 +253,5 @@ agent_communication:
     -message: "ROUND 2 - All 18 backend tests passed. RSVP song fields, guest list CRUD + public lookup (partial/min-char), and photo upload/approval flow with proper JWT protection and image serving all working correctly."
     -agent: "testing"
     -message: "✅ ROUND 2 TESTING COMPLETE - ALL 18 NEW FEATURE TESTS PASSED. (1) RSVP song fields: song_request and song_artist correctly accepted and echoed in response. (2) Guest list management: POST/GET/DELETE /api/admin/guests all working with proper auth protection (403 without token). Created guests with/without plus_one, listed all guests, deleted guest and verified removal. (3) Guest lookup: GET /api/guests/lookup?name=charl returned Charlotte Bennett with plus_one info. Single char query correctly returned empty matches. (4) Photo upload & approval flow: Uploaded PNG, verified unapproved photo hidden from public GET /api/photos. Admin GET /api/admin/photos showed unapproved photo (with auth protection). Approved photo, verified it appeared in public list with url. GET /api/photos/file/{filename} correctly served image with image/png content-type. Deleted photo and verified removal. All auth protections working correctly (401/403 on admin endpoints without token). No issues found."
+    -agent: "testing"
+    -message: "✅ PHOTO CAPTION REGRESSION TEST COMPLETE - ALL 8 TESTS PASSED. Tested photo caption feature end-to-end: (1) Upload with caption 'Such a beautiful day by the lake!' - stored correctly with approved=false. (2) Caption appears in admin list with correct text. (3) Photo approval successful. (4) Caption appears in public list after approval with url. (5) Upload without caption (field omitted) works correctly. (6) Photos without caption show empty string in admin list. (7) Photos without caption show empty string in public list. (8) Cleanup successful. Caption field working correctly in all scenarios - no issues found."

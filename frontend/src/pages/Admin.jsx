@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Lock, LogOut, Users, Check, X, Mail, Trash2, Music, Image as ImageIcon } from "lucide-react";
+import { Lock, LogOut, Users, Check, X, Mail, Trash2, Music, Image as ImageIcon, Download } from "lucide-react";
 import { toast } from "sonner";
 import {
   adminLogin, getToken, adminLogout, getRSVPs,
@@ -89,12 +89,39 @@ function RsvpTab() {
   const attending = rsvps.filter((r) => r.attending === "yes");
   const totalGuests = attending.reduce((s, r) => s + 1 + Number(r.guests || 0), 0);
 
+  const exportCSV = () => {
+    if (rsvps.length === 0) { toast.error("No RSVPs to export yet."); return; }
+    const headers = ["Name", "Email", "Attending", "Meal", "Additional Guests", "Song Request", "Artist", "Notes", "Submitted"];
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = rsvps.map((r) => [
+      r.full_name, r.email, r.attending, r.meal, r.guests, r.song_request, r.song_artist, r.notes,
+      r.created_at ? new Date(r.created_at).toLocaleString() : "",
+    ].map(esc).join(","));
+    const csv = [headers.map(esc).join(","), ...rows].join("\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `wedding-rsvps-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("RSVP spreadsheet downloaded.");
+  };
+
   return (
     <div className="mt-8">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-        <Stat label="Total Responses" value={rsvps.length} icon={<Mail size={18} />} />
-        <Stat label="Attending" value={attending.length} icon={<Check size={18} />} />
-        <Stat label="Expected Guests" value={totalGuests} icon={<Users size={18} />} />
+      <div className="flex items-center justify-between mb-8 flex-wrap gap-4">
+        <div className="grid grid-cols-3 gap-5 flex-1 min-w-[280px]">
+          <Stat label="Total Responses" value={rsvps.length} icon={<Mail size={18} />} />
+          <Stat label="Attending" value={attending.length} icon={<Check size={18} />} />
+          <Stat label="Expected Guests" value={totalGuests} icon={<Users size={18} />} />
+        </div>
+        <button
+          onClick={exportCSV}
+          className="inline-flex items-center gap-2 bg-[#211E1A] text-[#F4EFE6] text-[12px] uppercase tracking-widest-2 px-6 py-3 rounded-sm hover:bg-[#9E2B25] transition-colors self-start"
+        >
+          <Download size={15} /> Export CSV
+        </button>
       </div>
       <div className="bg-[#F9F5EE] border border-[#211E1A]/10 rounded-sm overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -238,6 +265,7 @@ function PhotosTab() {
               </div>
               <div className="p-3">
                 <p className="text-sm text-[#211E1A] truncate">{p.uploader_name}</p>
+                {p.caption ? <p className="text-xs text-[#6b6157] italic mt-1 line-clamp-2">“{p.caption}”</p> : null}
                 <div className="mt-2 flex items-center gap-2">
                   {!p.approved && (
                     <button onClick={() => approve(p.id)} className="flex-1 bg-[#211E1A] text-[#F4EFE6] text-[11px] uppercase tracking-widest-2 py-2 rounded-sm hover:bg-[#9E2B25]">

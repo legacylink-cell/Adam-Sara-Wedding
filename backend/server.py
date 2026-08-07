@@ -182,7 +182,7 @@ async def admin_delete_guest(guest_id: str, admin: str = Depends(verify_admin)):
 
 # ----------------------- Photos (upload + admin approval) -----------------------
 @api_router.post("/photos")
-async def upload_photo(uploader_name: str = Form(...), file: UploadFile = File(...)):
+async def upload_photo(uploader_name: str = Form(...), caption: str = Form(""), file: UploadFile = File(...)):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in ALLOWED_EXT:
         raise HTTPException(status_code=400, detail="Unsupported file type")
@@ -195,6 +195,7 @@ async def upload_photo(uploader_name: str = Form(...), file: UploadFile = File(.
         "id": photo_id,
         "filename": stored_name,
         "uploader_name": (uploader_name or "Guest").strip() or "Guest",
+        "caption": (caption or "").strip()[:280],
         "approved": False,
         "created_at": datetime.now(timezone.utc),
     }
@@ -206,7 +207,7 @@ async def upload_photo(uploader_name: str = Form(...), file: UploadFile = File(.
 async def list_approved_photos():
     docs = await db.photos.find({"approved": True}).sort("created_at", -1).to_list(500)
     return [
-        {"id": d["id"], "uploader_name": d.get("uploader_name", "Guest"), "url": f"/api/photos/file/{d['filename']}"}
+        {"id": d["id"], "uploader_name": d.get("uploader_name", "Guest"), "caption": d.get("caption", ""), "url": f"/api/photos/file/{d['filename']}"}
         for d in docs
     ]
 
@@ -226,6 +227,7 @@ async def admin_list_photos(admin: str = Depends(verify_admin)):
         {
             "id": d["id"],
             "uploader_name": d.get("uploader_name", "Guest"),
+            "caption": d.get("caption", ""),
             "approved": d.get("approved", False),
             "url": f"/api/photos/file/{d['filename']}",
             "created_at": d["created_at"].isoformat() if isinstance(d.get("created_at"), datetime) else None,

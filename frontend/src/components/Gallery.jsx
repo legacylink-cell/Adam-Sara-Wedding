@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { X, Upload, ImagePlus } from "lucide-react";
+import { X, Upload, ImagePlus, Quote } from "lucide-react";
 import { toast } from "sonner";
 import { gallery } from "../mock";
 import useReveal from "../hooks/useReveal";
@@ -17,6 +17,7 @@ export default function Gallery() {
   const [uploaded, setUploaded] = useState([]);
   const [open, setOpen] = useState(false);
   const [uploaderName, setUploaderName] = useState("");
+  const [caption, setCaption] = useState("");
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -24,7 +25,7 @@ export default function Gallery() {
   const loadPhotos = async () => {
     try {
       const data = await getApprovedPhotos();
-      setUploaded(data.map((p) => p.url));
+      setUploaded(data);
     } catch {
       setUploaded([]);
     }
@@ -53,10 +54,11 @@ export default function Gallery() {
     }
     setBusy(true);
     try {
-      await uploadPhoto(uploaderName.trim(), file);
+      await uploadPhoto(uploaderName.trim(), file, caption.trim());
       toast.success("Thank you! Your photo will appear once approved.");
       setOpen(false);
       setUploaderName("");
+      setCaption("");
       setFile(null);
       setPreview(null);
     } catch {
@@ -66,7 +68,8 @@ export default function Gallery() {
     }
   };
 
-  const allImages = [...gallery.images, ...uploaded];
+  const mockItems = gallery.images.map((src) => ({ url: src, caption: "", uploader_name: "" }));
+  const allImages = [...mockItems, ...uploaded];
 
   return (
     <section id="gallery" className="py-24 md:py-32 px-6 bg-[#ECE3D4]">
@@ -83,18 +86,26 @@ export default function Gallery() {
         </div>
 
         <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [column-fill:_balance]">
-          {allImages.map((src, i) => (
+          {allImages.map((item, i) => (
             <button
               key={i}
-              onClick={() => setActive(src)}
-              className="img-zoom mb-4 block w-full overflow-hidden rounded-sm border-[5px] border-[#F4EFE6] shadow-md focus:outline-none"
+              onClick={() => setActive(item)}
+              className="img-zoom group relative mb-4 block w-full overflow-hidden rounded-sm border-[5px] border-[#F4EFE6] shadow-md focus:outline-none"
             >
               <img
-                src={src}
-                alt={`Memory ${i + 1}`}
+                src={item.url}
+                alt={item.caption || `Memory ${i + 1}`}
                 className="w-full object-cover"
                 style={{ aspectRatio: i % 3 === 0 ? "3/4" : "1/1" }}
               />
+              {item.caption ? (
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#211E1A]/80 to-transparent p-4 pt-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-left">
+                  <p className="text-[#F4EFE6] text-sm leading-snug line-clamp-2">{item.caption}</p>
+                  {item.uploader_name ? (
+                    <p className="mt-1 text-[#EAD9C9] text-[11px] uppercase tracking-widest-2">— {item.uploader_name}</p>
+                  ) : null}
+                </div>
+              ) : null}
             </button>
           ))}
         </div>
@@ -103,7 +114,7 @@ export default function Gallery() {
       {/* Lightbox */}
       {active && (
         <div
-          className="fixed inset-0 z-[60] bg-[#211E1A]/90 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[60] bg-[#211E1A]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
           onClick={() => setActive(null)}
         >
           <button
@@ -114,11 +125,19 @@ export default function Gallery() {
             <X size={32} />
           </button>
           <img
-            src={active}
-            alt="Enlarged memory"
-            className="max-h-[88vh] max-w-[92vw] object-contain border-[6px] border-[#F4EFE6] shadow-2xl"
+            src={active.url}
+            alt={active.caption || "Enlarged memory"}
+            className="max-h-[80vh] max-w-[92vw] object-contain border-[6px] border-[#F4EFE6] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           />
+          {active.caption ? (
+            <div className="mt-5 max-w-xl text-center" onClick={(e) => e.stopPropagation()}>
+              <p className="font-serif-display text-[#F4EFE6] text-xl md:text-2xl leading-snug">“{active.caption}”</p>
+              {active.uploader_name ? (
+                <p className="mt-2 text-[#EAD9C9] text-[11px] uppercase tracking-widest-2">— {active.uploader_name}</p>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -137,6 +156,16 @@ export default function Gallery() {
               placeholder="Your name"
               className="w-full bg-transparent border-b border-[#211E1A]/25 py-2.5 text-[#211E1A] placeholder:text-[#9c9488] focus:outline-none focus:border-[#9E2B25]"
             />
+            <div className="relative">
+              <Quote size={15} className="absolute left-0 top-3 text-[#9E2B25]" />
+              <input
+                value={caption}
+                onChange={(e) => setCaption(e.target.value)}
+                maxLength={280}
+                placeholder="Add a short note or memory (optional)"
+                className="w-full bg-transparent border-b border-[#211E1A]/25 py-2.5 pl-6 text-[#211E1A] placeholder:text-[#9c9488] focus:outline-none focus:border-[#9E2B25]"
+              />
+            </div>
             <label className="block cursor-pointer">
               <div className="border border-dashed border-[#211E1A]/30 rounded-sm p-6 text-center hover:border-[#9E2B25] transition-colors">
                 {preview ? (
