@@ -21,6 +21,8 @@ export default function RSVP() {
     guests: "0",
     meal: "",
     notes: "",
+    song_request: "",
+    song_artist: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,16 +66,19 @@ export default function RSVP() {
           <p className="mt-6 text-[#4a443d] leading-relaxed max-w-md">{rsvpMeta.body}</p>
 
           {submitted ? (
-            <div className="mt-10 flex items-center gap-4 bg-[#F9F5EE] border border-[#211E1A]/10 p-8 rounded-sm">
-              <div className="w-12 h-12 rounded-full bg-[#9E2B25] text-[#F4EFE6] flex items-center justify-center shrink-0">
-                <Check size={22} />
+            <div className="mt-10 bg-[#F9F5EE] border border-[#211E1A]/10 p-10 rounded-sm text-center">
+              <div className="w-16 h-16 rounded-full bg-[#9E2B25] text-[#F4EFE6] flex items-center justify-center mx-auto">
+                <Check size={30} />
               </div>
-              <div>
-                <h3 className="font-serif-display text-2xl text-[#211E1A]">Thank you!</h3>
-                <p className="text-[#4a443d] text-sm mt-1">
-                  Your RSVP has been recorded. We can’t wait to celebrate with you.
-                </p>
-              </div>
+              <h3 className="mt-6 font-serif-display text-4xl text-[#211E1A]">
+                {form.attending === "yes" ? "We can’t wait to celebrate!" : "You’ll be missed"}
+              </h3>
+              <p className="mt-3 text-[#4a443d] leading-relaxed max-w-sm mx-auto">
+                {form.attending === "yes"
+                  ? `Thank you, ${form.full_name.split(" ")[0]} — your RSVP has been recorded. See you on the shores of Lake Como.`
+                  : `Thank you for letting us know, ${form.full_name.split(" ")[0]}. We’ll raise a glass to you from Lake Como.`}
+              </p>
+              <p className="mt-6 font-serif-display text-2xl text-[#9E2B25]">With love, Adam &amp; Sara</p>
             </div>
           ) : (
             <form onSubmit={onSubmit} className="mt-10 space-y-7">
@@ -161,6 +166,33 @@ export default function RSVP() {
                         ))}
                       </SelectContent>
                     </Select>
+                  </div>
+                </div>
+              )}
+
+              {form.attending === "yes" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label className="text-[11px] uppercase tracking-widest-2 text-[#211E1A] font-semibold">
+                      Song Request
+                    </label>
+                    <input
+                      value={form.song_request}
+                      onChange={(e) => set("song_request", e.target.value)}
+                      placeholder="Song title"
+                      className="mt-2 w-full bg-transparent border-b border-[#211E1A]/25 py-2.5 text-[#211E1A] placeholder:text-[#9c9488] focus:outline-none focus:border-[#9E2B25] transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] uppercase tracking-widest-2 text-[#211E1A] font-semibold">
+                      Artist
+                    </label>
+                    <input
+                      value={form.song_artist}
+                      onChange={(e) => set("song_artist", e.target.value)}
+                      placeholder="Artist name"
+                      className="mt-2 w-full bg-transparent border-b border-[#211E1A]/25 py-2.5 text-[#211E1A] placeholder:text-[#9c9488] focus:outline-none focus:border-[#9E2B25] transition-colors"
+                    />
                   </div>
                 </div>
               )}

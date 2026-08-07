@@ -147,6 +147,62 @@ backend:
         -working: true
         -agent: "testing"
         -comment: "✅ ALL TESTS PASSED. POST /api/admin/login: Correct credentials (admin/lovewins) returned 200 with JWT token. Wrong password correctly rejected with 401. JWT token successfully used to authenticate GET /api/rsvp requests."
+  - task: "RSVP song request fields"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Added song_request and song_artist optional fields to RSVPCreate model. POST /api/rsvp now accepts and returns these fields."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ TEST PASSED. POST /api/rsvp with song_request='Dancing Queen' and song_artist='ABBA' returned 200. Both fields correctly echoed in response. RSVP created with id and all fields present."
+  - task: "Guest list management (admin)"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Implemented POST /api/admin/guests (create with name, plus_one, plus_one_name), GET /api/admin/guests (list all), DELETE /api/admin/guests/{id}. All require Bearer JWT auth."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ ALL TESTS PASSED. POST /api/admin/guests: Created guests with/without plus_one, both returned 200 with id. GET /api/admin/guests: With token returned 200 with list containing both guests. Without token correctly rejected with 403. DELETE /api/admin/guests/{id}: With token returned 200 and verified deletion. Without token correctly rejected with 403. Auth protection working correctly on all admin endpoints."
+  - task: "Guest lookup (public)"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Implemented GET /api/guests/lookup?name=<query> for public case-insensitive partial name search. Returns matches array with name, plus_one, plus_one_name, note. Requires min 2 chars."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ ALL TESTS PASSED. GET /api/guests/lookup?name=charl: Returned 200 with matches array containing Charlotte Bennett with plus_one=true and plus_one_name='James Bennett'. GET /api/guests/lookup?name=z (1 char): Correctly returned 200 with empty matches array. Min 2 char requirement working correctly."
+  - task: "Photo upload and admin approval"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Implemented photo upload flow: POST /api/photos (multipart: uploader_name + file) creates unapproved photo. GET /api/photos (public) returns ONLY approved photos. GET /api/admin/photos (auth) returns all photos. PUT /api/admin/photos/{id}/approve (auth) approves photo. DELETE /api/admin/photos/{id} (auth) deletes photo and file. GET /api/photos/file/{filename} serves image file."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ ALL TESTS PASSED. POST /api/photos: Uploaded test PNG with uploader_name='Test Guest', returned 200 with id and approved=false. GET /api/photos (public): Before approval correctly returned empty list (unapproved photo hidden). GET /api/admin/photos: Without token correctly rejected with 403. With token returned 200 with unapproved photo in list. PUT /api/admin/photos/{id}/approve: With token returned 200. GET /api/photos (public): After approval correctly included photo with url. GET /api/photos/file/{filename}: Returned 200 with image/png content-type and 287 bytes. DELETE /api/admin/photos/{id}: With token returned 200 and verified deletion. Complete approval flow working correctly."
 
 frontend:
   - task: "Full wedding invitation UI + RSVP/Guestbook/Admin integration"
@@ -178,5 +234,7 @@ agent_communication:
     -message: "Please test backend endpoints: POST /api/rsvp (public), POST /api/admin/login (admin/lovewins), GET /api/rsvp (needs Bearer token, 401/403 without), POST+GET /api/guestbook. Verify data persists in Mongo and JWT protection works."
     -agent: "testing"
     -message: "All 10 backend tests passed. RSVP create/list (JWT-protected), admin login, guestbook create/list, validation (422 on bad email), and Mongo persistence all working correctly."
+    -agent: "main"
+    -message: "ROUND 2 - New features added. Please test: (1) RSVP now accepts song_request & song_artist fields (POST /api/rsvp) and returns them. (2) Guest list: POST /api/admin/guests (auth) with {name, plus_one, plus_one_name}; GET /api/admin/guests (auth); DELETE /api/admin/guests/{id} (auth); public GET /api/guests/lookup?name=<partial> returns case-insensitive matches with plus_one info (min 2 chars). (3) Photos: POST /api/photos (multipart: uploader_name + file image) creates unapproved photo; GET /api/photos returns ONLY approved; admin GET /api/admin/photos (auth) returns all; PUT /api/admin/photos/{id}/approve (auth); DELETE /api/admin/photos/{id} (auth); GET /api/photos/file/{filename} serves image. Verify auth protection (401/403 without token) on all admin routes and that a newly uploaded photo is hidden from public GET /api/photos until approved."
     -agent: "testing"
-    -message: "✅ BACKEND TESTING COMPLETE - ALL 10 TESTS PASSED. Tested: (1) RSVP creation with attending yes/no - both work correctly with proper response structure. (2) Invalid email validation - correctly returns 422. (3) Admin login with correct/wrong credentials - returns 200 with JWT token / 401 for wrong password. (4) Protected endpoint auth - GET /api/rsvp correctly rejects requests without token (403) and accepts valid Bearer token (200). (5) Guestbook create/list - both work correctly. (6) MongoDB persistence verified - all data persists across operations. All endpoints working as expected. No issues found."
+    -message: "✅ ROUND 2 TESTING COMPLETE - ALL 18 NEW FEATURE TESTS PASSED. (1) RSVP song fields: song_request and song_artist correctly accepted and echoed in response. (2) Guest list management: POST/GET/DELETE /api/admin/guests all working with proper auth protection (403 without token). Created guests with/without plus_one, listed all guests, deleted guest and verified removal. (3) Guest lookup: GET /api/guests/lookup?name=charl returned Charlotte Bennett with plus_one info. Single char query correctly returned empty matches. (4) Photo upload & approval flow: Uploaded PNG, verified unapproved photo hidden from public GET /api/photos. Admin GET /api/admin/photos showed unapproved photo (with auth protection). Approved photo, verified it appeared in public list with url. GET /api/photos/file/{filename} correctly served image with image/png content-type. Deleted photo and verified removal. All auth protections working correctly (401/403 on admin endpoints without token). No issues found."

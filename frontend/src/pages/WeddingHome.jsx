@@ -9,6 +9,7 @@ import Travel from "../components/Travel";
 import Stay from "../components/Stay";
 import Registry from "../components/Registry";
 import Gallery from "../components/Gallery";
+import GuestLookup from "../components/GuestLookup";
 import Guestbook from "../components/Guestbook";
 import RSVP from "../components/RSVP";
 import FAQ from "../components/FAQ";
@@ -26,6 +27,7 @@ export default function WeddingHome() {
       <Travel />
       <Stay />
       <Registry />
+      <GuestLookup />
       <Gallery />
       <Guestbook />
       <RSVP />
