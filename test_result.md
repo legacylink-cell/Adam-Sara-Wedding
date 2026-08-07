@@ -177,4 +177,6 @@ agent_communication:
     -agent: "main"
     -message: "Please test backend endpoints: POST /api/rsvp (public), POST /api/admin/login (admin/lovewins), GET /api/rsvp (needs Bearer token, 401/403 without), POST+GET /api/guestbook. Verify data persists in Mongo and JWT protection works."
     -agent: "testing"
+    -message: "All 10 backend tests passed. RSVP create/list (JWT-protected), admin login, guestbook create/list, validation (422 on bad email), and Mongo persistence all working correctly."
+    -agent: "testing"
     -message: "✅ BACKEND TESTING COMPLETE - ALL 10 TESTS PASSED. Tested: (1) RSVP creation with attending yes/no - both work correctly with proper response structure. (2) Invalid email validation - correctly returns 422. (3) Admin login with correct/wrong credentials - returns 200 with JWT token / 401 for wrong password. (4) Protected endpoint auth - GET /api/rsvp correctly rejects requests without token (403) and accepts valid Bearer token (200). (5) Guestbook create/list - both work correctly. (6) MongoDB persistence verified - all data persists across operations. All endpoints working as expected. No issues found."
