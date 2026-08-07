@@ -101,3 +101,80 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Digital wedding invitation site (clone of engaged.framer.media). RSVPs must persist in MongoDB with a JWT-protected admin login to view them. Also a public guestbook."
+
+backend:
+  - task: "RSVP create and admin list"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST /api/rsvp is public; GET /api/rsvp requires Bearer JWT. Data stored in Mongo 'rsvps' collection."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ ALL TESTS PASSED. POST /api/rsvp: Created RSVPs with attending='yes' and 'no', both returned 200 with id+created_at. Invalid email correctly rejected with 422. GET /api/rsvp: Correctly rejected with 403 when no auth header provided. With valid Bearer token, returned 200 with list of RSVPs sorted newest first. Both created RSVPs found in list. Data persists in MongoDB."
+  - task: "Guestbook create and list"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST /api/guestbook and GET /api/guestbook both public. Stored in 'guestbook' collection."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ ALL TESTS PASSED. POST /api/guestbook: Created entry with name and message, returned 200 with id+created_at. GET /api/guestbook: Returned 200 with list including created entry, sorted newest first. Data persists in MongoDB."
+  - task: "Admin JWT login"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST /api/admin/login validates against env creds (admin/lovewins) and returns a 12h JWT. GET /api/rsvp should reject missing/invalid tokens with 401/403."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ ALL TESTS PASSED. POST /api/admin/login: Correct credentials (admin/lovewins) returned 200 with JWT token. Wrong password correctly rejected with 401. JWT token successfully used to authenticate GET /api/rsvp requests."
+
+frontend:
+  - task: "Full wedding invitation UI + RSVP/Guestbook/Admin integration"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/pages/WeddingHome.jsx, frontend/src/lib/api.js, frontend/src/pages/Admin.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Frontend built and visually verified via screenshots. Not yet auto-tested; awaiting user permission."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    -agent: "main"
+    -message: "Please test backend endpoints: POST /api/rsvp (public), POST /api/admin/login (admin/lovewins), GET /api/rsvp (needs Bearer token, 401/403 without), POST+GET /api/guestbook. Verify data persists in Mongo and JWT protection works."
+    -agent: "testing"
+    -message: "✅ BACKEND TESTING COMPLETE - ALL 10 TESTS PASSED. Tested: (1) RSVP creation with attending yes/no - both work correctly with proper response structure. (2) Invalid email validation - correctly returns 422. (3) Admin login with correct/wrong credentials - returns 200 with JWT token / 401 for wrong password. (4) Protected endpoint auth - GET /api/rsvp correctly rejects requests without token (403) and accepts valid Bearer token (200). (5) Guestbook create/list - both work correctly. (6) MongoDB persistence verified - all data persists across operations. All endpoints working as expected. No issues found."
